@@ -1,0 +1,78 @@
+# =========================================================
+# PORT GENIE - Git Ignore
+# =========================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+
+# Flask runtime/session data
+flask_session_data/
+
+# Generated RAG / FAISS vector stores
+vector_store/
+vector_store_backup/
+
+# Local databases
+users
+users.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+
+# IDE / editors
+.vscode/
+.idea/
+*.code-workspace
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python build files
+build/
+dist/
+*.egg-info/
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local cache / temporary data
+cache/
+tmp/
+
+# Local Groq startup script
+run_groq.ps1
+
+evaluate_rag_groundtruth_backup.py
+evaluate_rag_keyword_backup.py
+# Backup files
+*_backup.*

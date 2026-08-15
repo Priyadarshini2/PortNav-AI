@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PortGENIE - Transaction Complaints</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    
+    <style>
+        /* BASE & BACKGROUND */
+        html, body {
+            background-image: url("data:image/jpeg;base64,{{ background_img }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .main-content-offset {
+            margin-left: 270px;
+        }
+
+        /* SIDEBAR PANEL STYLING (MATCHING INDEX.HTML) */
+        .sidebar-panel {
+            position: fixed;
+            left: 0;
+            top: 98px; /* Below ticker + top navbar */
+            width: 240px;
+            height: calc(100vh - 98px);
+            background: #06111e;
+            z-index: 100005;
+            padding: 20px 16px;
+            box-sizing: border-box;
+            color: #DCE6ED;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .sidebar-btn-primary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-btn-primary:hover,
+        .sidebar-btn-primary:focus {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-btn-secondary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: none;
+            color: #ffffff;
+            padding: 12px 16px;
+            width: 100%;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13.5px;
+            text-decoration: none;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-btn-secondary:hover,
+        .sidebar-btn-secondary:focus {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .qa-label { 
+            font-size: 11px; 
+            letter-spacing: .08em; 
+            color: #64748b; 
+            text-transform: uppercase; 
+            margin: 12px 0 2px; 
+            font-weight: 700;
+        }
+
+        .quick-grid { 
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .quick-grid-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 6px;
+            background: rgba(255, 255, 255, 0.03);
+            border: none;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .quick-grid-item:hover,
+        .quick-grid-item:focus {
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .quick-grid-item .ic-symbol {
+            font-size: 20px;
+        }
+
+        .help-box {
+            margin-top: auto; 
+            background: rgba(255, 255, 255, 0.03);
+            border: none;
+            border-radius: 14px; 
+            padding: 18px 16px;
+        }
+
+        .help-box .t1 { 
+            font-size: 16px; 
+            font-weight: 700; 
+            color: #fff; 
+            margin-bottom: 6px; 
+        }
+
+        .help-box .t2 { 
+            font-size: 12px; 
+            color: #94a3b8; 
+            line-height: 1.4; 
+            margin-bottom: 16px; 
+        }
+
+        .help-box a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%; 
+            background: #2563eb; 
+            color: #fff; 
+            border: none; 
+            padding: 12px;
+            border-radius: 10px; 
+            font-size: 13.5px; 
+            font-weight: 700; 
+            cursor: pointer;
+            text-decoration: none;
+            box-sizing: border-box;
+            outline: none;
+            transition: background 0.2s ease;
+        }
+
+        .help-box a:hover {
+            background: #1d4ed8;
+        }
+
+        /* MAIN CONTENT AREA LAYOUT */
+        .portal-main-body {
+            width: 100%;
+            min-height: calc(100vh - 98px - 60px);
+            margin-top: 98px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* REDUCED & COMPACT COMPLAINT CARD */
+        .portal-status-card {
+            background: rgba(255, 255, 255, 0.98);
+            width: 100%;
+            max-width: 500px; /* Scaled down width for a clean look */
+            padding: 24px 28px; /* Compact padding */
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border: 1px solid #cbd5e1;
+            backdrop-filter: blur(8px);
+            box-sizing: border-box;
+        }
+
+        .portal-status-card h2 {
+            color: #001a3e;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0 0 2px 0;
+            text-align: center;
+        }
+
+        .portal-status-card p.subtitle {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0 0 16px 0;
+            text-align: center;
+        }
+
+        /* FORM FIELD LAYOUT STYLES */
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 0px;
+        }
+
+        .portal-input-group {
+            text-align: left;
+            margin-bottom: 12px;
+        }
+
+        .portal-input-group label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .portal-input-group input, 
+        .portal-input-group select, 
+        .portal-input-group textarea {
+            width: 100%;
+            padding: 0 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            font-size: 13px;
+            color: #1e293b;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .portal-input-group input, 
+        .portal-input-group select {
+            height: 38px; /* Compact input height */
+        }
+
+        .portal-input-group textarea {
+            padding: 8px 12px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .portal-input-group input:focus, 
+        .portal-input-group select:focus, 
+        .portal-input-group textarea:focus {
+            border-color: #113388;
+            background: #ffffff;
+        }
+
+        .portal-input-group input[readonly] {
+            background: #eef2f7;
+            color: #475569;
+            cursor: not-allowed;
+        }
+        
+        .portal-input-group input[readonly]:focus {
+            border-color: #cbd5e1;
+            background: #eef2f7;
+        }
+
+        .complaint-submit-btn {
+            width: 100%;
+            height: 40px;
+            background: #113388;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(17, 51, 136, 0.2);
+            transition: background 0.2s ease;
+            margin-top: 4px;
+        }
+
+        .complaint-submit-btn:hover {
+            background: #002d66;
+        }
+    </style>
+</head>
+<body>
+
+    {% include 'navbar.html' %}
+
+    <!-- SIDEBAR PANEL (MATCHES INDEX.HTML) -->
+    <div class="sidebar-panel">
+        <a href="{{ url_for('index') }}" class="sidebar-btn-primary">
+            <span>🏠</span> Dashboard
+        </a>
+
+        <!-- QUICK ACCESS SECTION BELOW DASHBOARD -->
+        <div class="qa-label">QUICK ACCESS</div>
+
+        <div class="quick-grid">
+            <a href="/application_form_page" class="quick-grid-item">
+                <span class="ic-symbol">🚢</span>
+                <span>Ships</span>
+            </a>
+            <a href="{{ url_for('pass_status_page') }}" class="quick-grid-item">
+                <span class="ic-symbol">🪪</span>
+                <span>Passes</span>
+            </a>
+            <a href="{{ url_for('complaint_page') }}" class="quick-grid-item">
+                <span class="ic-symbol">📋</span>
+                <span>Complaints</span>
+            </a>
+        </div>
+
+        <a href="{{ url_for('static', filename='pdfs/rfid_manual.pdf') }}" target="_blank" class="sidebar-btn-secondary">
+            📄 RFID User Manual
+        </a>
+
+        <a href="{{ url_for('static', filename='pdfs/passreqapplicationform.pdf') }}" target="_blank" class="sidebar-btn-secondary">
+            📄 Pass Req Form
+        </a>
+
+        <button class="sidebar-btn-secondary" onclick="clearChatHistory()">
+            🗑️ Clear Chat History
+        </button>
+
+        <div class="help-box">
+            <div class="t1">Need Help?</div>
+            <div class="t2">Our support team is here to help you 24/7.</div>
+            <a href="mailto:support@chennaiport.gov.in">
+                🎧 Contact Support
+            </a>
+        </div>
+    </div> 
+
+    <!-- MAIN BODY CONTEXT AREA -->
+    <div class="main-content-offset">
+        <div class="portal-main-body">
+            <!-- REDUCED SIZE TRANSACTION COMPLAINT CARD FORM -->
+            <div class="portal-status-card">
+                <h2>Transaction Complaint Desk</h2>
+                <p class="subtitle">Report terminal billing, transaction failures, or gateway issues</p>
+                
+                <form id="complaint-submission-form" method="POST" action="/submit-complaint">
+                    <div class="form-grid-2">
+                        <div class="portal-input-group">
+                            <label>Transaction Reference ID</label>
+                            <input type="text" id="transactionIdInput" name="transaction_id" placeholder="e.g. TXN-987451240" readonly required>
+                            <div id="transactionIdStatus" style="font-size:10.5px; color:#64748b; margin-top:3px;"></div>
+                        </div>
+                        <div class="portal-input-group">
+                            <label>Associated Application ID</label>
+                            <input type="text" id="applicationRefInput" name="application_ref" placeholder="e.g. APACS-2026-9874">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="portal-input-group">
+                            <label>Issue Classification Type</label>
+                            <select name="issue_type" required>
+                                <option value="" disabled selected>Select issue category</option>
+                                <option value="payment_failed">Payment Deducted but Status Failed</option>
+                                <option value="double_charged">Double Amount Charged</option>
+                                <option value="receipt_missing">Receipt Generation Failure</option>
+                                <option value="gateway_timeout">Gateway Session Timeout Error</option>
+                                <option value="other">Other Account/Billing Issues</option>
+                            </select>
+                        </div>
+                        <div class="portal-input-group">
+                            <label>Transaction Date & Time</label>
+                            <input type="datetime-local" name="transaction_timestamp" required>
+                        </div>
+                    </div>
+
+                    <div class="portal-input-group">
+                        <label>Detailed Problem Description</label>
+                        <textarea name="complaint_details" rows="3" placeholder="Please explain the steps taken, any error codes displayed on screen, or clear payment gateway details..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="complaint-submit-btn">Register Complaint</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- FIXED DOCK FOOTER WITH INTEGRATED HELP & FAQS -->
+        {% include 'footer.html' %}
+    </div>
+
+    <script>
+        const applicationFormUrl = "{{ url_for('application_form_page') }}";
+
+        window.addEventListener('DOMContentLoaded', function () {
+            const txnField = document.getElementById('transactionIdInput');
+            const appField = document.getElementById('applicationRefInput');
+            const statusEl = document.getElementById('transactionIdStatus');
+
+            fetch('/get_latest_transaction')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.has_transaction) {
+                        txnField.value = data.transaction_id;
+                        appField.value = data.application_id;
+                        statusEl.textContent = 'Auto-filled from your most recent application.';
+                        statusEl.style.color = '#146c2e';
+                    } else {
+                        txnField.value = '';
+                        txnField.placeholder = 'No linked transaction found';
+                        txnField.readOnly = false;
+                        statusEl.innerHTML =
+                            'No application found. ' +
+                            '<a href="' + applicationFormUrl + '" style="color:#113388; font-weight:600;">Submit an Application first</a>, ' +
+                            'or enter a Transaction ID manually.';
+                        statusEl.style.color = '#b3261e';
+                    }
+                })
+                .catch(err => {
+                    txnField.readOnly = false;
+                    statusEl.textContent = 'Could not auto-fill ID. Enter manually.';
+                    statusEl.style.color = '#b3261e';
+                    console.error('Failed to fetch latest transaction:', err);
+                });
+        });
+    </script>
+
+    {% include "chatbot.html" %}
+</body>
+</html>

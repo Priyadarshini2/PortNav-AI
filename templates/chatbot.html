@@ -1,0 +1,249 @@
+<!-- ==========================================================
+     PortGENIE Reusable Chat Widget
+=========================================================== -->
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/chatbot.css') }}">
+
+<!-- ================= Floating Launcher ================= -->
+
+<div id="portgenie-launcher-fab"
+     {% if portgenie_start_open|default(false) %}
+         style="display:none;"
+     {% else %}
+         style="display:flex;"
+     {% endif %}
+     onclick="toggleChatWindow(true)">
+    <div class="portgenie-avatar-container">
+
+        <div class="white-circular-bg-plate"></div>
+
+        <svg class="circular-text-svg-canvas"
+             viewBox="0 0 120 120">
+
+            <path id="topArcPath"
+                  d="M16,60 A44,44 0 0 1 104,60"
+                  fill="none">
+            </path>
+
+            <path id="bottomArcPath"
+                  d="M104,60 A44,44 0 0 1 16,60"
+                  fill="none">
+            </path>
+
+            <text>
+                <textPath
+                    href="#topArcPath"
+                    startOffset="50%"
+                    text-anchor="middle">
+
+                    PORTGENIE
+
+                </textPath>
+            </text>
+
+            <text>
+
+                <textPath
+                    href="#bottomArcPath"
+                    startOffset="50%"
+                    text-anchor="middle">
+
+                    CHENNAI PORT AI ASSISTANT
+
+                </textPath>
+
+            </text>
+
+        </svg>
+
+        <div class="portgenie-standalone-fab"
+             style="background-image:url('{{ avatar_url }}')">
+        </div>
+
+    </div>
+
+    <div class="portgenie-hover-tooltip">
+        Need Help? 💬
+    </div>
+
+    <div class="portgenie-pill-label">
+        PortGENIE
+    </div>
+
+</div>
+
+<!-- ================= Chat Window ================= -->
+
+<div id="chat-container-window"
+     {% if portgenie_start_open|default(false) %}
+         style="display:block;"
+     {% else %}
+         style="display:none;"
+     {% endif %}>
+    <div class="dishacard-container">
+
+        <!-- Header -->
+
+        <div class="dishacard-header">
+
+            <div class="disha-profile-side">
+
+                <img
+                    class="disha-header-avatar"
+                    src="{{ avatar_url }}"
+                    alt="PortGENIE">
+
+                <div class="disha-header-titles">
+
+                    <h2>PortGENIE</h2>
+
+                    <p>
+                        NextGen AI Port Assistant
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="header-right-actions">
+
+                <div class="active-badge">
+                    ✨ Active
+                </div>
+
+                <div
+                    class="window-close-x-btn"
+                    onclick="toggleChatWindow(false)">
+
+                    ×
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Language Panel -->
+
+        <div class="language-panel">
+
+            <div class="lang-title">
+
+                🌐 Language
+
+            </div>
+
+            <button
+                class="lang-btn active"
+                id="englishBtn">
+
+                🇬🇧 English
+
+            </button>
+
+            <button
+                class="lang-btn"
+                id="hindiBtn">
+
+                🇮🇳 हिन्दी
+
+            </button>
+
+        </div>
+
+        <!-- Chat Messages -->
+
+        <div
+            class="dishacard-body"
+            id="chat-scroller">
+
+            <div class="disha-row">
+
+    <img
+        class="disha-body-avatar"
+        src="{{ avatar_url }}"
+        alt="PortGENIE">
+
+    <div class="disha-bubble-wrapper">
+
+                    <div class="disha-bubble">🙏 Namaste! Hello!
+                    Welcome aboard.
+I'm PortGENIE, your smart APACS Port Assistant.
+What can I help you with today?</div>
+
+                    <div class="disha-time">
+
+                        {{ session_start_time }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Dynamic Chat Messages -->
+<div id="async-msg-injection-point"></div>
+
+<!-- Typing Indicator -->
+
+            <div
+                class="disha-row unique-typing-row"
+                id="typing-indicator-row">
+
+               <img
+    class="disha-body-avatar"
+    src="{{ avatar_url }}"
+    alt="PortGENIE">
+
+                <div class="disha-bubble-wrapper">
+
+                    <div class="disha-bubble layout-typing-dots">
+
+                        <div class="loading-dot-pulse"></div>
+                        <div class="loading-dot-pulse"></div>
+                        <div class="loading-dot-pulse"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= Input Area ================= -->
+
+    <div class="disha-input-form-box">
+
+        <input
+            id="user-query-input"
+            class="widget_query_field"
+            type="text"
+            placeholder="Type your query here..."
+            autocomplete="off"
+            onkeypress="handleKeyPress(event)">
+
+        <button
+            class="disha-submit-btn"
+            onclick="submitUserQuery()">
+
+            ➤
+
+        </button>
+
+    </div>
+
+</div>
+
+<!-- ================= Load JavaScript ================= -->
+
+<script>
+window.PORTGENIE_CONFIG = {
+    avatarUrl: "{{ avatar_url }}"
+};
+</script>
+
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>

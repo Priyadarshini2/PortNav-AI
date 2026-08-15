@@ -1,0 +1,53 @@
+# ============================================================
+# PortNav AI (PortGENIE) — requirements.txt
+# ============================================================
+# Generated based on the actual imports used in app.py and ingest.py.
+# Install with:  pip install -r requirements.txt
+#
+# NOTE: uses minimum-version constraints (>=) rather than exact pins,
+# since exact pins (e.g. faiss-cpu==1.8.0) can fail outright on very
+# new Python versions (e.g. 3.14) for which the pinned release never
+# published a compatible wheel. Minimum-version constraints let pip
+# pick whatever compatible release actually exists for your installed
+# Python version, while still keeping a sensible floor.
+#
+# Once everything installs cleanly, you can lock in your exact
+# working versions any time with:
+#   pip freeze > requirements-lock.txt
+# ============================================================
+
+# --- Core web framework ---
+Flask>=3.0
+Flask-Session>=0.8
+Werkzeug>=3.0
+
+# --- RAG / LLM orchestration ---
+langchain>=0.2
+langchain-community>=0.2
+langchain-huggingface>=0.0.3
+langchain-groq>=0.1
+langchain-ollama>=0.1
+
+# --- Vector search ---
+faiss-cpu>=1.12
+
+# --- Embeddings (sentence-transformers, pulled in via langchain-huggingface) ---
+sentence-transformers>=3.0
+
+# --- Fuzzy string matching (typo-tolerant keyword routing) ---
+rapidfuzz>=3.9
+
+# --- PDF parsing (used by ingest.py to build the vector store from the APACS manual) ---
+pypdf>=4.3
+
+# ============================================================
+# Notes on what's intentionally NOT here:
+#
+# - sqlite3 is part of the Python standard library — no install needed.
+# - No CSS/JS framework (e.g. Bootstrap) is used anywhere in this
+#   project, so nothing corresponding appears here either — the
+#   frontend is plain HTML5/CSS3/vanilla JavaScript.
+# - torch / transformers are NOT listed explicitly because
+#   sentence-transformers installs its own compatible versions of
+#   these automatically as dependencies.
+# ============================================================

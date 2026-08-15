@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PortGENIE - Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 100px 20px 20px 20px; /* Top padding clears fixed navbar */
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 15px;
+        }
+
+        h1 { 
+            margin: 0; 
+            font-size: 22px; 
+            color: #38bdf8; 
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-badge { 
+            font-size: 13px; 
+            background: #1e293b; 
+            padding: 6px 12px; 
+            border-radius: 6px; 
+            border: 1px solid #334155;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+
+        /* --- DASHBOARD LAYOUT (Sidebar + Main View) --- */
+        .dashboard-container {
+            display: flex;
+            gap: 20px;
+            min-height: 70vh;
+        }
+
+        /* LEFT SIDEBAR */
+        .sidebar {
+            width: 250px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 15px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            height: fit-content;
+        }
+
+        .sidebar-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            margin-bottom: 10px;
+            padding-left: 8px;
+            font-weight: 700;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #f8fafc;
+        }
+
+        .nav-btn.active {
+            background: #0284c7;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.3);
+        }
+
+        .nav-badge {
+            background: rgba(255, 255, 255, 0.2);
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        /* RIGHT CONTENT AREA */
+        .content-area {
+            flex-grow: 1;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .tab-header {
+            padding: 16px 20px;
+            background: #0f172a;
+            border-bottom: 1px solid #334155;
+            font-size: 16px;
+            font-weight: 700;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* TABLES */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        th {
+            background: #0f172a;
+            color: #94a3b8;
+            text-transform: lowercase;
+            font-family: monospace;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+            padding: 14px;
+            border-bottom: 1px solid #334155;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #334155;
+            vertical-align: top;
+            white-space: nowrap;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover { 
+            background: rgba(255, 255, 255, 0.02); 
+        }
+
+        .badge {
+            background: #0e7c7b;
+            color: #ffffff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-warning {
+            background: #d97706;
+        }
+
+        .badge-info {
+            background: #2563eb;
+        }
+
+        .ref-id { 
+            font-family: monospace; 
+            color: #38bdf8; 
+            font-weight: 600; 
+        }
+
+        .no-data { 
+            text-align: center; 
+            padding: 40px; 
+            color: #64748b; 
+        }
+
+        .user-subtext {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Includes navbar -->
+    {% include 'navbar.html' %}
+
+    <div class="header">
+        <h1>🛡️ PortGENIE Control Center - Database Records</h1>
+        <div class="header-actions">
+            <div class="user-badge">Logged in as: <strong>{{ session.get('username', 'prachidhumal@02') }}</strong></div>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        
+        <!-- LEFT SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-title">Database Tables</div>
+            
+            <button class="nav-btn active" onclick="switchTab('contact-messages-tab', this)">
+                <span>💬 Contact Messages</span>
+                <span class="nav-badge">{{ contact_messages|length }}</span>
+            </button>
+            
+            <button class="nav-btn" onclick="switchTab('users-tab', this)">
+                <span>👤 Registered Users</span>
+                <span class="nav-badge">{{ users|length }}</span>
+            </button>
+
+            <button class="nav-btn" onclick="switchTab('applications-tab', this)">
+                <span>📄 Applications</span>
+                <span class="nav-badge">{{ applications|length }}</span>
+            </button>
+
+            <button class="nav-btn" onclick="switchTab('complaints-tab', this)">
+                <span>⚠️ Complaints</span>
+                <span class="nav-badge">{{ complaints|length }}</span>
+            </button>
+        </div>
+
+        <!-- RIGHT MAIN TABLE AREA -->
+        <div class="content-area">
+
+            <!-- 1. CONTACT MESSAGES TAB -->
+            <div id="contact-messages-tab" class="tab-content active">
+                <div class="tab-header">
+                    <span>💬 Contact Messages</span>
+                    <span style="font-size: 12px; font-weight: normal; color: #94a3b8;">Table: contact_messages</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>id</th>
+                            <th>reference_number</th>
+                            <th>full_name</th>
+                            <th>email</th>
+                            <th>category</th>
+                            <th>message</th>
+                            <th>username</th>
+                            <th>created_at</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for msg in contact_messages %}
+                        <tr>
+                            <td class="ref-id">{{ msg['id'] }}</td>
+                            <td style="font-family: monospace;">{{ msg['reference_number'] or '-' }}</td>
+                            <td><strong>{{ msg['full_name'] or msg['name'] or '-' }}</strong></td>
+                            <td>{{ msg['email'] or '-' }}</td>
+                            <td><span class="badge">{{ msg['category'] or 'General' }}</span></td>
+                            <td style="max-width: 280px; word-wrap: break-word; white-space: normal;">{{ msg['message'] or '-' }}</td>
+                            <td>{{ msg['username'] or '-' }}</td>
+                            <td>{{ msg['created_at'] or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="no-data">No contact messages found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 2. USERS TAB -->
+            <div id="users-tab" class="tab-content">
+                <div class="tab-header">
+                    <span>👤 Registered Users</span>
+                    <span style="font-size: 12px; font-weight: normal; color: #94a3b8;">Table: users</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>id</th>
+                            <th>username</th>
+                            <th>full_name</th>
+                            <th>email</th>
+                            <th>role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td class="ref-id">{{ u['id'] }}</td>
+                            <td><strong>{{ u['username'] or '-' }}</strong></td>
+                            <td>{{ u['full_name'] or u['name'] or '-' }}</td>
+                            <td>{{ u['email'] or '-' }}</td>
+                            <td><span class="badge badge-info">{{ u['role'] or 'User' }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="no-data">No registered users found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 3. APPLICATIONS TAB -->
+            <div id="applications-tab" class="tab-content">
+                <div class="tab-header">
+                    <span>📄 Pass Applications</span>
+                    <span style="font-size: 12px; font-weight: normal; color: #94a3b8;">Table: applications</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>id</th>
+                            <th>application_id</th>
+                            <th>transaction_id</th>
+                            <th>username</th>
+                            <th>application_type</th>
+                            <th>contact</th>
+                            <th>details</th>
+                            <th>status</th>
+                            <th>created_at</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app_item in applications %}
+                        <tr>
+                            <td class="ref-id">{{ app_item['id'] }}</td>
+                            <td style="font-family: monospace;"><strong>{{ app_item['application_id'] or '-' }}</strong></td>
+                            <td style="font-family: monospace;">{{ app_item['transaction_id'] or '-' }}</td>
+                            <td>{{ app_item['username'] or '-' }}</td>
+                            <td><span class="badge">{{ app_item['application_type'] or '-' }}</span></td>
+                            <td>{{ app_item['contact'] or '-' }}</td>
+                            <td style="max-width: 250px; word-wrap: break-word; white-space: normal;">{{ app_item['details'] or '-' }}</td>
+                            <td><span class="badge badge-info">{{ app_item['status'] or '-' }}</span></td>
+                            <td>{{ app_item['created_at'] or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="no-data">No applications submitted yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 4. COMPLAINTS TAB -->
+            <div id="complaints-tab" class="tab-content">
+                <div class="tab-header">
+                    <span>⚠️ Transaction Complaints</span>
+                    <span style="font-size: 12px; font-weight: normal; color: #94a3b8;">Table: complaints</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>id</th>
+                            <th>ticket_number</th>
+                            <th>transaction_id</th>
+                            <th>application_ref</th>
+                            <th>issue_type</th>
+                            <th>transaction_timestamp</th>
+                            <th>complaint_details</th>
+                            <th>username</th>
+                            <th>status</th>
+                            <th>created_at</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in complaints %}
+                        <tr>
+                            <td class="ref-id">{{ c['id'] }}</td>
+                            <td style="font-family: monospace;"><strong>{{ c['ticket_number'] or '-' }}</strong></td>
+                            <td style="font-family: monospace;">{{ c['transaction_id'] or '-' }}</td>
+                            <td style="font-family: monospace;">{{ c['application_ref'] or '-' }}</td>
+                            <td><span class="badge badge-warning">{{ c['issue_type'] or '-' }}</span></td>
+                            <td>{{ c['transaction_timestamp'] or '-' }}</td>
+                            <td style="max-width: 250px; word-wrap: break-word; white-space: normal;">{{ c['complaint_details'] or '-' }}</td>
+                            <td>{{ c['username'] or '-' }}</td>
+                            <td><span class="badge badge-warning">{{ c['status'] or '-' }}</span></td>
+                            <td>{{ c['created_at'] or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="10" class="no-data">No complaints filed.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function switchTab(tabId, btnElement) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(el => el.classList.remove('active'));
+
+            // Remove active class from all nav buttons
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show current selected tab
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+    </script>
+
+</body>
+</html>

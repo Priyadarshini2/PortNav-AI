@@ -1,0 +1,74 @@
+/* ============================================================
+   static/css/style.css
+   ============================================================
+   Shared BASE styles used across every PortGENIE page.
+
+   IMPORTANT: this file is served by Flask AS-IS -- it is never
+   processed by Jinja. Anything that needs a per-page template
+   variable (like the background image, which differs between
+   pages) CANNOT live here -- it must stay in a small inline
+   <style> block in the page itself. This file only contains
+   properties that are identical on every page.
+   ============================================================ */
+
+html, body {
+    font-family: 'Inter', Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* Shared between index.html (login form) and home.html (welcome card) --
+   both wrap their content in the same .portal-login-card shell. */
+.portal-login-card {
+    background: rgba(255,255,255,.97);
+    width: 480px;
+    padding: 35px;
+    border-radius: 24px;
+    box-shadow:
+        0 25px 60px rgba(0,0,0,.22),
+        0 8px 25px rgba(17,51,136,.18);
+    border: 1px solid rgba(255,255,255,.5);
+    text-align: center;
+}
+
+.portal-login-card h2 {
+    font-size: 34px;
+    font-weight: 800;
+}
+
+.portal-login-card p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0 0 24px 0;
+}
+
+.portal-login-btn {
+    width: 100%;
+    height: 48px;
+    background: linear-gradient(135deg, #113388, #0a1f5c);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(17, 51, 136, 0.35);
+    transition: all 0.2s ease;
+    margin-top: 10px;
+}
+
+.portal-login-btn:hover {
+    background: linear-gradient(135deg, #0a1f5c, #061238);
+    box-shadow: 0 10px 26px rgba(17, 51, 136, 0.45);
+    transform: translateY(-1px);
+}

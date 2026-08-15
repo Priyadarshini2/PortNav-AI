@@ -1,0 +1,113 @@
+{# ============================================================
+   templates/footer.html
+   ============================================================
+   Single source of truth for the bottom footer bar.
+
+   Include this in any page with:
+       {% include 'footer.html' %}
+   ============================================================ #}
+
+<style>
+    /* Compact, modern footer styling */
+    .portal-footer {
+        width: calc(100% - 240px);
+        background: #081a2e; /* Matches sidebar color */
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 8px 24px; /* Reduced vertical padding for lower height */
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-sizing: border-box;
+        position: fixed;
+        bottom: 0;
+        left: 240px;
+        z-index: 99980;
+        backdrop-filter: blur(8px);
+    }
+
+    .footer-features {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+    }
+
+    .footer-features .feature-badge {
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 3px 8px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        letter-spacing: -0.01em;
+    }
+
+    .footer-copyright {
+        font-size: 11px;
+        color: #64748b;
+    }
+
+    .footer-links {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .footer-links span.meta-text {
+        color: #94a3b8;
+        font-size: 11px;
+    }
+
+    .footer-links a {
+        color: #38bdf8;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 500;
+        transition: color 0.15s ease;
+    }
+
+    .footer-links a:hover {
+        color: #ffffff;
+        text-decoration: underline;
+    }
+
+    .footer-divider {
+        color: rgba(255, 255, 255, 0.15);
+        font-size: 10px;
+    }
+
+    /* Responsive adjustment for small viewports */
+    @media (max-width: 1024px) {
+        .portal-footer {
+            flex-direction: column;
+            gap: 6px;
+            padding: 10px 16px;
+        }
+    }
+</style>
+
+<div class="portal-footer">
+    <div class="footer-features">
+        <span class="feature-badge">🛡️ Secure Access</span>
+        <span class="feature-badge">🕐 Real-time Updates</span>
+        <span class="feature-badge">⚡ Fast Processing</span>
+        <span class="feature-badge">🎧 24/7 Support</span>
+    </div>
+    
+    <div class="footer-copyright">
+        <div class="footer-links">
+            <span class="meta-text">© 2026 Chennai Port Authority</span>
+            <span class="footer-divider">•</span>
+            <span class="meta-text">APACS v2.0</span>
+            <span class="footer-divider">•</span>
+            <span class="meta-text">Powered by <strong>PortGENIE AI</strong></span>
+            <span class="footer-divider">•</span>
+            <a href="#" onclick="return false;" title="Privacy Policy page not built yet">Privacy Policy</a>
+            <span class="footer-divider">•</span>
+            <a href="#" onclick="return false;" title="Terms of Use page not built yet">Terms of Use</a>
+        </div>
+    </div>
+</div>

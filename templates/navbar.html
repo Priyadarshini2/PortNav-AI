@@ -1,0 +1,361 @@
+{# ============================================================
+   templates/navbar.html
+   ============================================================
+   Single source of truth for the top navigation bar, matching
+   the redesigned APACS portal layout style.
+
+   Include this in any page with:
+       {% include 'navbar.html' %}
+
+   Requires the parent route to have passed:
+       logged_in, display_name
+   ============================================================ #}
+
+<!-- Fonts required for exact matching -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+
+<style>
+    /* Root colors matching redesign */
+    :root {
+        --nav-navy-900: #081A2E;
+        --nav-navy-800: #0E2A47;
+        --nav-steel-500: #2E6F9E;
+        --nav-teal-500: #0E7C7B;
+        --nav-amber-500: #D98E04;
+        --nav-line: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Container lock across whole viewport top */
+    .portal-header-wrapper {
+        width: 100%;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 99999;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* 1. TOP TICKER BAR - Full Width */
+    .portal-header-wrapper .ticker {
+        background: var(--nav-navy-900);
+        color: #B9C9D6;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 12px;
+        letter-spacing: .02em;
+        padding: 6px 0;
+        overflow: hidden;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--nav-line);
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .portal-header-wrapper .ticker-track {
+        display: inline-block;
+        padding-left: 100%;
+        animation: portal-ticker-scroll 32s linear infinite;
+    }
+
+    @keyframes portal-ticker-scroll {
+        from { transform: translateX(0); }
+        to { transform: translateX(-100%); }
+    }
+
+    .portal-header-wrapper .ticker-track span.mono {
+        font-family: 'IBM Plex Mono', monospace;
+        margin-right: 48px;
+    }
+
+    .portal-header-wrapper .dot-live { color: #5FD98A; }
+    .portal-header-wrapper .dot-warn { color: var(--nav-amber-500); }
+
+    /* 2. MAIN HEADER ROW - Aligned over the sidebar */
+    .portal-header-wrapper header {
+        background: var(--nav-navy-800);
+        padding: 16px 40px 16px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .portal-header-wrapper .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #fff;
+        font-family: 'Space Grotesk', sans-serif;
+        text-decoration: none;
+    }
+
+    .portal-header-wrapper .brand .mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background: linear-gradient(160deg, var(--nav-teal-500), var(--nav-steel-500));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: #fff;
+        font-weight: 700;
+    }
+
+    .portal-header-wrapper .brand-text {
+        line-height: 1.15;
+    }
+
+    .portal-header-wrapper .brand-text .t1 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #ffffff;
+    }
+
+    .portal-header-wrapper .brand-text .t2 {
+        font-size: 11px;
+        color: #9AB0C2;
+        font-family: 'Inter', sans-serif;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    /* Nav Links */
+    .portal-header-wrapper nav.nav {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .portal-header-wrapper .nav a {
+        color: #C9D6E0;
+        text-decoration: none;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 13.5px;
+        font-weight: 500;
+        letter-spacing: .01em;
+        position: relative;
+        padding-bottom: 4px;
+        transition: color 0.2s ease;
+    }
+
+    .portal-header-wrapper .nav a:hover {
+        color: #ffffff;
+    }
+
+    .portal-header-wrapper .nav a.active {
+        color: #fff;
+    }
+
+    .portal-header-wrapper .nav a.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -6px;
+        height: 2px;
+        background: var(--nav-teal-500);
+        border-radius: 2px;
+    }
+
+    /* Admin specific badge styling in nav */
+    .portal-header-wrapper .nav a.admin-nav-link {
+        color: #f59e0b;
+        font-weight: 600;
+    }
+
+    .portal-header-wrapper .nav a.admin-nav-link:hover {
+        color: #fbbf24;
+    }
+
+    .portal-header-wrapper .nav a.admin-nav-link.active::after {
+        background: #f59e0b;
+    }
+
+    /* User Dropdown Integration */
+    .portal-header-wrapper .navbar-user-menu {
+        position: relative;
+        list-style: none;
+    }
+
+    .portal-header-wrapper .navbar-user-trigger {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: 'Space Grotesk', sans-serif;
+        transition: background 0.2s ease;
+    }
+
+    .portal-header-wrapper .navbar-user-trigger:hover {
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+    .portal-header-wrapper .navbar-user-dropdown {
+        display: none;
+        position: absolute;
+        top: 130%;
+        right: 0;
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+        min-width: 210px;
+        overflow: hidden;
+        z-index: 100010;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .portal-header-wrapper .navbar-user-dropdown.show {
+        display: block;
+    }
+
+    .portal-header-wrapper .navbar-user-dropdown-header {
+        padding: 14px 18px 10px 18px;
+    }
+
+    .portal-header-wrapper .navbar-user-dropdown-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .portal-header-wrapper .navbar-user-dropdown-role {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 2px;
+    }
+
+    .portal-header-wrapper .navbar-user-dropdown-divider {
+        height: 1px;
+        background: #e2e8f0;
+        margin: 4px 0;
+    }
+
+    .portal-header-wrapper .navbar-user-dropdown a {
+        display: block;
+        padding: 12px 18px;
+        color: #1e293b !important;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        font-family: 'Inter', sans-serif !important;
+        transition: background 0.15s ease;
+    }
+
+    .portal-header-wrapper .navbar-user-dropdown a:hover {
+        background: #f1f5f9;
+    }
+
+    .portal-header-wrapper .navbar-logout-link {
+        color: #dc2626 !important;
+        cursor: pointer;
+    }
+
+    .portal-header-wrapper .navbar-logout-link:hover {
+        background: #fef2f2 !important;
+    }
+</style>
+
+<div class="portal-header-wrapper">
+    <!-- 1. TICKER BAR -->
+    <div class="ticker">
+        <div class="ticker-track">
+            <span class="mono"><span class="dot-live">●</span> SYSTEM STATUS: PortGENIE Portal is operational 24/7</span>
+            <span class="mono"><span class="dot-live">●</span> NOTICE: Ensure all pass applications are submitted 48 hours prior to entry</span>
+            <span class="mono"><span class="dot-warn">●</span> HELPLINE: For port entry issues, contact Support Desk at Ext. 108</span>
+            <span class="mono"><span class="dot-live">●</span> ADVISORY: Carry original Government Photo ID along with your Digital Pass</span>
+            <span class="mono"><span class="dot-live">●</span> SYSTEM STATUS: PortGENIE Portal is operational 24/7</span>
+            <span class="mono"><span class="dot-live">●</span> NOTICE: Ensure all pass applications are submitted 48 hours prior to entry</span>
+            <span class="mono"><span class="dot-warn">●</span> HELPLINE: For port entry issues, contact Support Desk at Ext. 108</span>
+            <span class="mono"><span class="dot-live">●</span> ADVISORY: Carry original Government Photo ID along with your Digital Pass</span>
+        </div>
+    </div>
+
+    <!-- 2. HEADER BAR -->
+    <header>
+        <div class="brand">
+            <div class="mark">⚓</div>
+            <div class="brand-text">
+                <div class="t1">Chennai Port Authority</div>
+                <div class="t2">PortGENIE Control Center</div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' else '' }}">Home</a>
+            <a href="{{ url_for('user_registration') }}" class="{{ 'active' if request.endpoint == 'user_registration' else '' }}">User registration</a>
+            <a href="{{ url_for('pass_status_page') }}" class="{{ 'active' if request.endpoint == 'pass_status_page' else '' }}">Pass status</a>
+            <a href="{{ url_for('complaint_page') }}" class="{{ 'active' if request.endpoint == 'complaint_page' else '' }}">Transaction complaints</a>
+            <a href="{{ url_for('application_form_page') }}" class="{{ 'active' if request.endpoint == 'application_form_page' else '' }}">Application form</a>
+            <a href="{{ url_for('contact_us_page') }}" class="{{ 'active' if request.endpoint == 'contact_us_page' else '' }}">Contact us</a>
+
+            {# --- ADMIN MENU ITEM --- #}
+            {% if session.get('username') == 'Priyadarshini_admin' %}
+            <a href="{{ url_for('admin_message') }}" class="admin-nav-link {{ 'active' if request.endpoint == 'admin_message' else '' }}">
+                🛡️ Admin Dashboard
+            </a>
+            {% endif %}
+
+            {% if logged_in or session.get('logged_in') %}
+            <div class="navbar-user-menu">
+                <button class="navbar-user-trigger" onclick="toggleNavbarUserMenu(event)">
+                    👤 {{ display_name.split(' ')[0] if display_name else session.get('display_name', 'Account').split(' ')[0] }} ▾
+                </button>
+                <div class="navbar-user-dropdown" id="navbarUserDropdown">
+                    <div class="navbar-user-dropdown-header">
+                        <div class="navbar-user-dropdown-name">👤 {{ display_name if display_name else session.get('display_name', 'Account') }}</div>
+                        <div class="navbar-user-dropdown-role">
+                            {% if session.get('username') == 'Priyadarshini_admin' %}System Administrator{% else %}Registered User{% endif %}
+                        </div>
+                    </div>
+                    <div class="navbar-user-dropdown-divider"></div>
+
+                    {% if session.get('username') == 'Priyadarshini_admin' %}
+                    <a href="{{ url_for('admin_message') }}" style="color: #d97706 !important; font-weight: 600;">🛡️ Admin Dashboard</a>
+                    {% endif %}
+
+                    <a href="{{ url_for('my_complaints') }}">My Profile</a>
+                    <a href="#" onclick="return false;" title="Settings page not built yet">Settings</a>
+                    <!-- FIXED DIRECT LOGOUT LINK -->
+<a href="{{ url_for('logout') }}" class="navbar-logout-link">Logout</a>
+                </div>
+            </div>
+            {% else %}
+            <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'login' else '' }}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+</div>
+
+<script>
+    function toggleNavbarUserMenu(event) {
+        event.stopPropagation();
+        const dropdown = document.getElementById('navbarUserDropdown');
+        if (dropdown) dropdown.classList.toggle('show');
+    }
+
+    document.addEventListener('click', function () {
+        const dropdown = document.getElementById('navbarUserDropdown');
+        if (dropdown) dropdown.classList.remove('show');
+    });
+
+    function handleNavbarLogout() {
+        fetch('/logout', { method: 'POST' })
+            .then(response => {
+                // Force page refresh back to homepage on logout
+                window.location.href = '/';
+            })
+            .catch(err => {
+                console.error("Logout error:", err);
+                window.location.href = '/';
+            });
+    }
+</script>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Administrator Sign In | PortGENIE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            background:
+                linear-gradient(
+                    135deg,
+                    #031225 0%,
+                    #06263a 55%,
+                    #0e7c7b 100%
+                );
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-login-wrapper {
+            width: 100%;
+            max-width: 430px;
+            padding: 20px;
+        }
+
+        .admin-login-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 38px 36px 32px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.30);
+        }
+
+        .admin-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: #031225;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 22px;
+        }
+
+        .admin-login-card h1 {
+            margin: 0 0 8px;
+            color: #031b2e;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .admin-login-card .subtitle {
+            margin: 0 0 28px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #0f2942;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #0e7c7b;
+            box-shadow: 0 0 0 3px rgba(14,124,123,0.12);
+        }
+
+        .admin-error {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            padding: 11px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .admin-signin-btn {
+            width: 100%;
+            border: none;
+            border-radius: 9px;
+            padding: 14px;
+            background: #031225;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+        }
+
+        .admin-signin-btn:hover {
+            background: #09203f;
+        }
+
+        .admin-signin-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .security-note {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="admin-login-wrapper">
+
+    <div class="admin-login-card">
+
+        <div class="admin-badge">🛡️</div>
+
+        <h1>Administrator Sign In</h1>
+
+        <p class="subtitle">
+            Restricted access for authorized Chennai Port
+            administrators only.
+        </p>
+
+        <form id="adminLoginForm">
+
+            <div class="form-group">
+
+                <label for="adminUsername">
+                    Administrator Username
+                </label>
+
+                <input
+                    type="text"
+                    id="adminUsername"
+                    autocomplete="username"
+                    placeholder="Enter administrator username"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="adminPassword">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="adminPassword"
+                    autocomplete="current-password"
+                    placeholder="Enter password"
+                    required>
+
+            </div>
+
+
+            <div id="adminError" class="admin-error"></div>
+
+
+            <button
+                type="submit"
+                id="adminLoginButton"
+                class="admin-signin-btn">
+
+                Secure Administrator Sign In
+
+            </button>
+
+        </form>
+
+
+        <div class="security-note">
+            🔒 Authorized personnel only.
+            Administrative access is authenticated and session protected.
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+document
+    .getElementById("adminLoginForm")
+    .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const username =
+            document.getElementById("adminUsername").value.trim();
+
+        const password =
+            document.getElementById("adminPassword").value;
+
+        const errorBox =
+            document.getElementById("adminError");
+
+        const button =
+            document.getElementById("adminLoginButton");
+
+
+        errorBox.style.display = "none";
+        errorBox.innerText = "";
+
+        button.disabled = true;
+        button.innerText = "Verifying Administrator...";
+
+
+        try {
+
+            const response = await fetch("/admin-login", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+
+            });
+
+
+            const data = await response.json();
+
+
+            if (data.success) {
+
+                window.location.href = "/admin_message";
+
+            } else {
+
+                errorBox.innerText =
+                    data.message || "Administrator authentication failed.";
+
+                errorBox.style.display = "block";
+
+            }
+
+
+        } catch (error) {
+
+            errorBox.innerText =
+                "Unable to connect to the authentication service.";
+
+            errorBox.style.display = "block";
+
+        }
+
+
+        button.disabled = false;
+        button.innerText = "Secure Administrator Sign In";
+
+    });
+
+</script>
+
+</body>
+</html>

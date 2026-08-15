@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PortGENIE — Application Form</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    
+    <style>
+        /* BASE & BACKGROUND */
+        html, body {
+            background-image: url("data:image/jpeg;base64,{{ background_img }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .main-content-offset {
+            margin-left: 270px;
+        }
+
+        /* SIDEBAR PANEL STYLING */
+        .sidebar-panel {
+            position: fixed;
+            left: 0;
+            top: 98px; /* Below ticker + top navbar */
+            width: 240px;
+            height: calc(100vh - 98px);
+            background: #06111e;
+            z-index: 100005;
+            padding: 20px 16px;
+            box-sizing: border-box;
+            color: #DCE6ED;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .sidebar-btn-primary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-btn-primary:hover,
+        .sidebar-btn-primary:focus {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-btn-secondary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: none;
+            color: #ffffff;
+            padding: 12px 16px;
+            width: 100%;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13.5px;
+            text-decoration: none;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-btn-secondary:hover,
+        .sidebar-btn-secondary:focus {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .qa-label { 
+            font-size: 11px; 
+            letter-spacing: .08em; 
+            color: #64748b; 
+            text-transform: uppercase; 
+            margin: 12px 0 2px; 
+            font-weight: 700;
+        }
+
+        .quick-grid { 
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .quick-grid-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 6px;
+            background: rgba(255, 255, 255, 0.03);
+            border: none;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .quick-grid-item:hover,
+        .quick-grid-item:focus {
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .quick-grid-item .ic-symbol {
+            font-size: 20px;
+        }
+
+        .help-box {
+            margin-top: auto; 
+            background: rgba(255, 255, 255, 0.03);
+            border: none;
+            border-radius: 14px; 
+            padding: 18px 16px;
+        }
+
+        .help-box .t1 { 
+            font-size: 16px; 
+            font-weight: 700; 
+            color: #fff; 
+            margin-bottom: 6px; 
+        }
+
+        .help-box .t2 { 
+            font-size: 12px; 
+            color: #94a3b8; 
+            line-height: 1.4; 
+            margin-bottom: 16px; 
+        }
+
+        .help-box a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%; 
+            background: #2563eb; 
+            color: #fff; 
+            border: none; 
+            padding: 12px;
+            border-radius: 10px; 
+            font-size: 13.5px; 
+            font-weight: 700; 
+            cursor: pointer;
+            text-decoration: none;
+            box-sizing: border-box;
+            outline: none;
+            transition: background 0.2s ease;
+        }
+
+        .help-box a:hover {
+            background: #1d4ed8;
+        }
+
+        /* MAIN CONTENT AREA LAYOUT */
+        .portal-main-body {
+            width: 100%;
+            min-height: calc(100vh - 98px - 60px);
+            margin-top: 98px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* COMPACT CARD STYLING */
+        .portal-status-card {
+            background: rgba(255, 255, 255, 0.98);
+            width: 100%;
+            max-width: 500px; /* Scaled down width */
+            padding: 24px 28px; /* Compact padding */
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border: 1px solid #cbd5e1;
+            backdrop-filter: blur(8px);
+            box-sizing: border-box;
+        }
+
+        .portal-status-card h2 {
+            color: #001a3e;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0 0 2px 0;
+            text-align: center;
+        }
+
+        .portal-status-card p.subtitle {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0 0 16px 0;
+            text-align: center;
+        }
+
+        /* FORM FIELD LAYOUT STYLES */
+        .portal-input-group {
+            text-align: left;
+            margin-bottom: 12px;
+        }
+
+        .portal-input-group label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .portal-input-group input, 
+        .portal-input-group select, 
+        .portal-input-group textarea {
+            width: 100%;
+            padding: 0 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            font-size: 13px;
+            color: #1e293b;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .portal-input-group input, 
+        .portal-input-group select {
+            height: 38px; /* Compact input height */
+        }
+
+        .portal-input-group textarea {
+            padding: 8px 12px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .portal-input-group input:focus, 
+        .portal-input-group select:focus, 
+        .portal-input-group textarea:focus {
+            border-color: #113388;
+            background: #ffffff;
+        }
+
+        .complaint-submit-btn {
+            width: 100%;
+            height: 40px;
+            background: #113388;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(17, 51, 136, 0.2);
+            transition: background 0.2s ease;
+            margin-top: 4px;
+        }
+
+        .complaint-submit-btn:hover {
+            background: #002d66;
+        }
+
+        .submit-result {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .submit-result.show {
+            display: block;
+        }
+
+        .submit-result.ok {
+            background: #ecfdf5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+
+        .submit-result.error {
+            background: #fef2f2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+
+    {% include 'navbar.html' %}
+
+    <!-- SIDEBAR PANEL -->
+    <div class="sidebar-panel">
+        <a href="{{ url_for('index') }}" class="sidebar-btn-primary">
+            <span>🏠</span> Dashboard
+        </a>
+
+        <!-- QUICK ACCESS SECTION -->
+        <div class="qa-label">QUICK ACCESS</div>
+
+        <div class="quick-grid">
+            <a href="/application_form_page" class="quick-grid-item">
+                <span class="ic-symbol">🚢</span>
+                <span>Ships</span>
+            </a>
+            <a href="{{ url_for('pass_status_page') }}" class="quick-grid-item">
+                <span class="ic-symbol">🪪</span>
+                <span>Passes</span>
+            </a>
+            <a href="{{ url_for('complaint_page') }}" class="quick-grid-item">
+                <span class="ic-symbol">📋</span>
+                <span>Complaints</span>
+            </a>
+        </div>
+
+        <a href="{{ url_for('static', filename='pdfs/rfid_manual.pdf') }}" target="_blank" class="sidebar-btn-secondary">
+            📄 RFID User Manual
+        </a>
+
+        <a href="{{ url_for('static', filename='pdfs/passreqapplicationform.pdf') }}" target="_blank" class="sidebar-btn-secondary">
+            📄 Pass Req Form
+        </a>
+
+        <button class="sidebar-btn-secondary" onclick="clearChatHistory()">
+            🗑️ Clear Chat History
+        </button>
+
+        <div class="help-box">
+            <div class="t1">Need Help?</div>
+            <div class="t2">Our support team is here to help you 24/7.</div>
+            <a href="mailto:support@chennaiport.gov.in">
+                🎧 Contact Support
+            </a>
+        </div>
+    </div> 
+
+    <!-- MAIN BODY CONTENT -->
+    <div class="main-content-offset">
+        <div class="portal-main-body">
+            <!-- REDUCED SIZE APPLICATION CARD FORM -->
+            <div class="portal-status-card">
+                <h2>Application Form</h2>
+                <p class="subtitle">Submit a new pass or service application</p>
+                
+                <form id="applicationForm" onsubmit="return false;">
+                    <div class="portal-input-group">
+                        <label>Application Type</label>
+                        <select id="appRefInput" required>
+                            <option value="" disabled selected>-- Select pass type --</option>
+                            <option value="Person Pass">Person Pass</option>
+                            <option value="Driver Pass">Driver Pass</option>
+                            <option value="Vehicle Pass">Vehicle Pass</option>
+                            <option value="Seafarer Pass">Seafarer Pass</option>
+                            <option value="Cargo Handling Equipment Pass">Cargo Handling Equipment Pass</option>
+                            <option value="Material Movement Pass">Material Movement Pass</option>
+                        </select>
+                    </div>
+
+                    <div class="portal-input-group">
+                        <label>Registered Mobile / Email</label>
+                        <input type="text" id="appContactInput" placeholder="Mobile number or email" required>
+                    </div>
+
+                    <div class="portal-input-group">
+                        <label>Application Details</label>
+                        <textarea id="applicationDetails" rows="3" maxlength="500" placeholder="Describe your application request..." oninput="updateCharCount()" required></textarea>
+                        <div id="charCounter" style="font-size:10.5px; color:#64748b; text-align:right; margin-top:3px;">0 / 500 characters</div>
+                    </div>
+
+                    <button type="submit" class="complaint-submit-btn" onclick="submitApplication()">Submit Application</button>
+                </form>
+
+                <div class="submit-result" id="applicationResult"></div>
+            </div>
+        </div>
+
+        {% include 'footer.html' %}
+    </div>
+
+    <script>
+        function updateCharCount() {
+            const textarea = document.getElementById('applicationDetails');
+            const counter = document.getElementById('charCounter');
+            const maxLength = textarea.getAttribute('maxlength');
+            const currentLength = textarea.value.length;
+
+            counter.textContent = currentLength + ' / ' + maxLength + ' characters';
+
+            if (currentLength >= maxLength) {
+                counter.style.color = '#b3261e';
+            } else if (currentLength >= maxLength * 0.9) {
+                counter.style.color = '#a16207';
+            } else {
+                counter.style.color = '#64748b';
+            }
+        }
+
+        function submitApplication() {
+            const applicationType = document.getElementById('appRefInput').value.trim();
+            const contact = document.getElementById('appContactInput').value.trim();
+            const details = document.getElementById('applicationDetails').value.trim();
+            const resultBox = document.getElementById('applicationResult');
+
+            if (!contact || !details || !applicationType) {
+                resultBox.className = 'submit-result show error';
+                resultBox.innerHTML = 'Please fill in all required fields.';
+                return;
+            }
+
+            fetch('/submit_application', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    application_type: applicationType,
+                    contact: contact,
+                    details: details
+                })
+            })
+            .then(function (res) {
+                return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+            })
+            .then(function (result) {
+                if (result.ok && result.data.success) {
+                    resultBox.className = 'submit-result show ok';
+                    resultBox.innerHTML =
+                        'Application submitted successfully!<br>' +
+                        'Application ID: <b>' + result.data.application_id + '</b><br>' +
+                        'Transaction ID: <b>' + result.data.transaction_id + '</b><br>' +
+                        'Your transaction ID will be pre-filled automatically if you need to file a complaint later.';
+                    document.getElementById('applicationForm').reset();
+                    updateCharCount();
+                } else {
+                    resultBox.className = 'submit-result show error';
+                    resultBox.innerHTML = result.data.message || 'Something went wrong submitting your application.';
+                }
+            })
+            .catch(function (err) {
+                resultBox.className = 'submit-result show error';
+                resultBox.innerHTML = 'Something went wrong submitting your application. Please try again.';
+                console.error('Application submit failed:', err);
+            });
+        }
+    </script>
+
+    {% include "chatbot.html" %}
+</body>
+</html>
